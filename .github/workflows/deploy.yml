@@ -1,0 +1,41 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]  # 改成你的主分支名，如果是 master 就改成 master
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages                           # github中 Environments 下创建的环境名
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Inject Supabase Config  # 保持你的密钥注入
+        run: |
+          cat > js/config.js << 'EOF'
+          const SUPABASE_CONFIG = {
+              URL: '${{ secrets.QIRI_SUPABASE_URL }}',
+              KEY: '${{ secrets.QIRI_SUPABASE_ANON_KEY }}'
+          };
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4  # 官方 Action，权限完美

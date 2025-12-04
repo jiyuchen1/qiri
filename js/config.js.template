@@ -1,0 +1,5 @@
+// --- Supabase 配置 --- 
+const SUPABASE_CONFIG = {
+    URL: 'YOUR_SUPABASE_URL',
+    KEY: 'YOUR_SUPABASE_KEY'
+};

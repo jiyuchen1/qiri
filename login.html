@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 收容物信息系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="lib/supabase.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/script.js"></script>
+</head>
+<body>
+    <nav>
+        <div style="flex: 1; display: flex; align-items: center;"> <!-- 左侧占位与主题切换 -->
+            <!-- 主题切换按钮 -->
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button id="theme-toggle-btn" onclick="toggleTheme()" 
+                        style="background: none; border: 1px solid var(--primary-color); color: var(--primary-color); 
+                               border-radius: 50%; width: 32px; height: 32px; cursor: pointer; 
+                               display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;">
+                    🌙
+                </button>
+                <!-- 自动切换开关 -->
+                <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem;">
+                    <label for="auto-theme-toggle" style="color: var(--text-light); cursor: pointer;">自动</label>
+                    <input type="checkbox" id="auto-theme-toggle" onchange="toggleAutoTheme()" 
+                           style="cursor: pointer; accent-color: var(--primary-color);">
+                </div>
+            </div>
+        </div>
+        <div style="font-size:1.2rem; font-weight:bold;">七日世界</div> <!-- 中央标题 -->
+        <div style="flex: 1; display: flex; justify-content: flex-end; align-items: center;"> <!-- 右侧导航 -->
+            <a href="index.html">收容物</a>
+            <a href="affix.html">词条</a>
+            <div id="auth-container" style="margin-left: 1rem;"></div>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width: 400px; margin-top: 4rem;">
+        <div class="form-section">
+            <h2 style="text-align: center; margin-bottom: 2rem;">登录</h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 0.5rem;">邮箱</label>
+                    <input type="email" name="email" required style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px;">
+                </div>
+                <div class="form-group">
+                    <label style="display: block; margin-bottom: 0.5rem;">密码</label>
+                    <input type="password" name="password" required style="width: 100%; padding: 0.5rem; border: 1px solid #d1d5db; border-radius: 6px;">
+                </div>
+                <button type="submit" class="btn" style="width: 100%;">登录</button>
+            </form>
+            <div style="margin-top: 1rem; text-align: center;">
+                <p>没有账号？ <a href="#" onclick="alert('请联系管理员注册')">联系管理员</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

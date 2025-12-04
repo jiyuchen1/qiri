@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# IDE Configuration
+.vscode/
+.idea/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary Files
+*.tmp
+*.temp
+
+# Trae AI Configuration
+.trae/
+
+# Environment Variables
+.env
+
+# Sensitive Configuration Files
+js/config.js

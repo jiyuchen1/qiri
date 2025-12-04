@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>收容物详情</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="lib/supabase.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/script.js"></script>
+</head>
+<body>
+    <nav>
+        <div style="flex: 1; display: flex; align-items: center;"> <!-- 左侧占位与主题切换 -->
+            <!-- 主题切换按钮 -->
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button id="theme-toggle-btn" onclick="toggleTheme()" 
+                        style="background: none; border: 1px solid var(--primary-color); color: var(--primary-color); 
+                               border-radius: 50%; width: 32px; height: 32px; cursor: pointer; 
+                               display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;">
+                    🌙
+                </button>
+                <!-- 自动切换开关 -->
+                <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem;">
+                    <label for="auto-theme-toggle" style="color: var(--text-light); cursor: pointer;">自动</label>
+                    <input type="checkbox" id="auto-theme-toggle" onchange="toggleAutoTheme()" 
+                           style="cursor: pointer; accent-color: var(--primary-color);">
+                </div>
+            </div>
+        </div>
+        <div style="font-size:1.2rem; font-weight:bold;">七日世界</div> <!-- 中央标题 -->
+        <div style="flex: 1; display: flex; justify-content: flex-end; align-items: center;"> <!-- 右侧导航 -->
+            <a href="index.html">收容物</a>
+            <a href="affix.html">词条</a>
+            <div id="auth-container" style="margin-left: 1rem;">
+                <a href="#" id="auth-link">登录/注册</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="detail-header">
+            <div style="flex:1">
+                <div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+                    <h1 id="detail-name" style="margin:0"></h1>
+                    <span id="detail-type"></span>
+                </div>
+                <p id="detail-desc" style="color:var(--text-light); line-height:1.6"></p>
+                
+                <div style="margin-top:2rem;">
+                    <strong>档案信息：</strong>
+                    <div id="detail-tags" class="info-pills"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <h3>皮肤与变体档案</h3>
+            <button class="btn" onclick="openModal('add-skin-modal')">添加皮肤/异色</button>
+        </div>
+        <div id="skin-list" class="grid">
+            <!-- JS 加载皮肤卡片 -->
+        </div>
+    </div>
+
+    <!-- 添加皮肤 Modal -->
+    <div id="add-skin-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="header-actions">
+                <h3>添加皮肤/异色</h3>
+                <button class="close-btn" onclick="closeModal('add-skin-modal')">&times;</button>
+            </div>
+            <form id="add-skin-form">
+                <!-- 这里的 containment_id 会在页面加载时自动填充 -->
+                <input type="hidden" name="containment_id" id="skin-containment-id">
+                <input type="hidden" name="type" value="variant">
+
+                <div class="form-group inline-control">
+                    <label>皮肤名称</label>
+                    <input type="text" name="name" required>
+                </div>
+
+                <div class="form-group" id="affix-select-wrapper" style="background:var(--card-bg); padding:1rem; border-radius:8px; transition:background-color 0.3s ease">
+                    <label style="display:block; margin-bottom:0.5rem">固定绑定词条</label>
+                    
+                    <!-- 模式切换 -->
+                    <div style="display:flex; gap:1rem; margin-bottom:1rem; font-size:0.9rem">
+                        <label><input type="radio" name="affix_mode" value="select" checked onchange="toggleAffixMode()"> 选择已有词条</label>
+                        <label><input type="radio" name="affix_mode" value="create" onchange="toggleAffixMode()"> 创建新词条</label>
+                    </div>
+
+                    <!-- 模式A: 选择已有 -->
+                    <div id="affix-mode-select">
+                        <select name="affix_id" id="skin-affix-select" style="width:100%"></select>
+                    </div>
+
+                    <!-- 模式B: 创建新词条 -->
+                    <div id="affix-mode-create" style="display:none">
+                        <div class="form-group inline-control" style="margin-bottom:10px">
+                            <input type="text" name="new_affix_name" id="new_affix_name" placeholder="词条名称">
+                            <select name="new_affix_type" id="new_affix_type" style="flex-shrink:0; width:auto">
+                                <option value="通用">通用</option>
+                                <option value="领地">领地</option>
+                                <option value="战斗">战斗</option>
+                                <option value="造物">造物</option>
+                                <option value="变异">变异</option>
+                                <option value="混沌">混沌</option>
+                            </select>
+                        </div>
+                        <div class="form-group inline-control" style="margin-bottom:10px">
+                            <label style="min-width:auto">品质:</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="new_affix_quality" value="白色" checked> 白色</label>
+                                <label><input type="radio" name="new_affix_quality" value="蓝色"> 蓝色</label>
+                                <label><input type="radio" name="new_affix_quality" value="金色"> 金色</label>
+                            </div>
+                        </div>
+                        <textarea name="new_affix_desc" id="new_affix_desc" rows="2" style="width:100%" placeholder="词条描述"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="upload-row">
+                        <label>皮肤图片</label>
+                        <input type="file" id="skin-img-btn" hidden>
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('skin-img-btn').click()">选择文件</button>
+                        <button type="button" class="btn btn-secondary" id="skin-paste-btn">从剪贴板粘贴</button>
+                    </div>
+                    <input type="hidden" name="image_url" id="skin-img-url">
+                    <img id="skin-img-preview" style="max-height:100px; margin-top:10px">
+                </div>
+
+                <button type="submit" class="btn">添加皮肤</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 编辑皮肤 Modal -->
+    <div id="edit-skin-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="header-actions">
+                <h3>编辑皮肤/异色</h3>
+                <button class="close-btn" onclick="closeModal('edit-skin-modal')">&times;</button>
+            </div>
+            <form id="edit-skin-form">
+                <!-- 这里的 containment_id 会在页面加载时自动填充 -->
+                <input type="hidden" name="id" id="edit-skin-id">
+                <input type="hidden" name="containment_id" id="edit-skin-containment-id">
+
+                <div class="form-group inline-control">
+                    <label>皮肤名称</label>
+                    <input type="text" name="name" required>
+                </div>
+
+                <div class="form-group" id="edit-affix-select-wrapper" style="background:var(--card-bg); padding:1rem; border-radius:8px; transition:background-color 0.3s ease">
+                    <label style="display:block; margin-bottom:0.5rem">固定绑定词条</label>
+                    
+                    <!-- 模式切换 -->
+                    <div style="display:flex; gap:1rem; margin-bottom:1rem; font-size:0.9rem">
+                        <label><input type="radio" name="edit_affix_mode" value="select" checked onchange="toggleEditAffixMode()"> 选择已有词条</label>
+                        <label><input type="radio" name="edit_affix_mode" value="create" onchange="toggleEditAffixMode()"> 创建新词条</label>
+                    </div>
+
+                    <!-- 模式A: 选择已有 -->
+                    <div id="edit-affix-mode-select">
+                        <select name="affix_id" id="edit-skin-affix-select" style="width:100%"></select>
+                    </div>
+
+                    <!-- 模式B: 创建新词条 -->
+                    <div id="edit-affix-mode-create" style="display:none">
+                        <div class="form-group inline-control" style="margin-bottom:10px">
+                            <input type="text" name="new_affix_name" id="edit-new_affix_name" placeholder="词条名称">
+                            <select name="new_affix_type" id="edit-new_affix_type" style="flex-shrink:0; width:auto">
+                                <option value="通用">通用</option>
+                                <option value="领地">领地</option>
+                                <option value="战斗">战斗</option>
+                                <option value="造物">造物</option>
+                                <option value="变异">变异</option>
+                                <option value="混沌">混沌</option>
+                            </select>
+                        </div>
+                        <div class="form-group inline-control" style="margin-bottom:10px">
+                            <label style="min-width:auto">品质:</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="new_affix_quality" id="edit-new_affix_quality-white" value="白色" checked> 白色</label>
+                                <label><input type="radio" name="new_affix_quality" id="edit-new_affix_quality-blue" value="蓝色"> 蓝色</label>
+                                <label><input type="radio" name="new_affix_quality" id="edit-new_affix_quality-gold" value="金色"> 金色</label>
+                            </div>
+                        </div>
+                        <textarea name="new_affix_desc" id="edit-new_affix_desc" rows="2" style="width:100%" placeholder="词条描述"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="upload-row">
+                        <label>皮肤图片</label>
+                        <input type="file" id="edit-skin-img-btn" hidden>
+                        <button type="button" class="btn btn-secondary" onclick="document.getElementById('edit-skin-img-btn').click()">选择文件</button>
+                        <button type="button" class="btn btn-secondary" id="edit-skin-paste-btn">从剪贴板粘贴</button>
+                    </div>
+                    <input type="hidden" name="image_url" id="edit-skin-img-url">
+                    <img id="edit-skin-img-preview" style="max-height:100px; margin-top:10px">
+                </div>
+
+                <button type="submit" class="btn">更新皮肤</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
